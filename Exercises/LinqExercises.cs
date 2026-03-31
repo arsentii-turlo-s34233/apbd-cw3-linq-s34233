@@ -16,7 +16,11 @@ public sealed class LinqExercises
     /// </summary>
     public IEnumerable<string> Task01_StudentsFromWarsaw()
     {
-        throw NotImplemented(nameof(Task01_StudentsFromWarsaw));
+        var results = UniversityData.Students
+            .Where(s => s.City == "Warsaw")
+            .Select(s => $"{s.IndexNumber}, {s.FirstName} {s.LastName}, {s.City}");
+        return results;
+        //throw NotImplemented(nameof(Task01_StudentsFromWarsaw));
     }
 
     /// <summary>
@@ -30,7 +34,11 @@ public sealed class LinqExercises
     /// </summary>
     public IEnumerable<string> Task02_StudentEmailAddresses()
     {
-        throw NotImplemented(nameof(Task02_StudentEmailAddresses));
+        var results = UniversityData.Students
+            .Where(s => !string.IsNullOrWhiteSpace(s.Email))
+            .Select(s => s.Email);
+        return results;
+        //throw NotImplemented(nameof(Task02_StudentEmailAddresses));
     }
 
     /// <summary>
@@ -45,7 +53,12 @@ public sealed class LinqExercises
     /// </summary>
     public IEnumerable<string> Task03_StudentsSortedAlphabetically()
     {
-        throw NotImplemented(nameof(Task03_StudentsSortedAlphabetically));
+        var results = UniversityData.Students
+            .OrderBy(s => s.LastName)
+            .ThenBy(s => s.FirstName)
+            .Select(s => $"{s.IndexNumber}, {s.FirstName} {s.LastName}");
+        return results;
+        //throw NotImplemented(nameof(Task03_StudentsSortedAlphabetically));
     }
 
     /// <summary>
@@ -59,8 +72,12 @@ public sealed class LinqExercises
     /// WHERE Category = 'Analytics';
     /// </summary>
     public IEnumerable<string> Task04_FirstAnalyticsCourse()
-    {
-        throw NotImplemented(nameof(Task04_FirstAnalyticsCourse));
+    {   var result =  UniversityData.Courses
+            .Where(c => c.Category == "Analytics")
+            .Select(c => c.Title)
+            .FirstOrDefault("Course with that category doesn't exist");
+        return new[] {result};
+        // throw NotImplemented(nameof(Task04_FirstAnalyticsCourse));
     }
 
     /// <summary>
@@ -77,7 +94,17 @@ public sealed class LinqExercises
     /// </summary>
     public IEnumerable<string> Task05_IsThereAnyInactiveEnrollment()
     {
-        throw NotImplemented(nameof(Task05_IsThereAnyInactiveEnrollment));
+        var result = UniversityData.Enrollments
+            .Where(s => !s.IsActive);
+        if (result.Count() == 0)
+        {
+            return new[] {"No"};
+        }
+        else
+        {
+            return new[] {"Yes"};
+        }
+        // throw NotImplemented(nameof(Task05_IsThereAnyInactiveEnrollment));
     }
 
     /// <summary>
@@ -91,8 +118,18 @@ public sealed class LinqExercises
     /// FROM Lecturers;
     /// </summary>
     public IEnumerable<string> Task06_DoAllLecturersHaveDepartment()
-    {
-        throw NotImplemented(nameof(Task06_DoAllLecturersHaveDepartment));
+    {   
+        var result = UniversityData.Lecturers
+            .All(l => l.Department != null);
+        if (result)
+        {
+            return new[] {"Yes"};
+        }
+        else
+        {
+            return new[] {"No"};
+        }
+        // throw NotImplemented(nameof(Task06_DoAllLecturersHaveDepartment));
     }
 
     /// <summary>
@@ -106,7 +143,10 @@ public sealed class LinqExercises
     /// </summary>
     public IEnumerable<string> Task07_CountActiveEnrollments()
     {
-        throw NotImplemented(nameof(Task07_CountActiveEnrollments));
+        var result = UniversityData.Enrollments
+            .Count(e => e.IsActive);
+        return new[] {result.ToString()};
+        // throw NotImplemented(nameof(Task07_CountActiveEnrollments));
     }
 
     /// <summary>
@@ -120,7 +160,12 @@ public sealed class LinqExercises
     /// </summary>
     public IEnumerable<string> Task08_DistinctStudentCities()
     {
-        throw NotImplemented(nameof(Task08_DistinctStudentCities));
+        var result = UniversityData.Students
+            .Select(s => $"{s.City}")
+            .Distinct()
+            .OrderBy(s => s);
+        return result;
+        // throw NotImplemented(nameof(Task08_DistinctStudentCities));
     }
 
     /// <summary>
@@ -135,7 +180,12 @@ public sealed class LinqExercises
     /// </summary>
     public IEnumerable<string> Task09_ThreeNewestEnrollments()
     {
-        throw NotImplemented(nameof(Task09_ThreeNewestEnrollments));
+        var result = UniversityData.Enrollments
+            .OrderByDescending(e => e.EnrollmentDate)
+            .Take(3)
+            .Select(e => $"{e.EnrollmentDate}, {e.StudentId}, {e.CourseId}");
+        return result;
+        // throw NotImplemented(nameof(Task09_ThreeNewestEnrollments));
     }
 
     /// <summary>
@@ -151,7 +201,14 @@ public sealed class LinqExercises
     /// </summary>
     public IEnumerable<string> Task10_SecondPageOfCourses()
     {
-        throw NotImplemented(nameof(Task10_SecondPageOfCourses));
+        var result = UniversityData.Courses
+            .OrderBy(c => c.Title)
+            .Skip(2)
+            .Take(2)
+            .Select(c => $"{c.Title}, {c.Category}");
+        return result;
+            
+        // throw NotImplemented(nameof(Task10_SecondPageOfCourses));
     }
 
     /// <summary>
@@ -166,7 +223,14 @@ public sealed class LinqExercises
     /// </summary>
     public IEnumerable<string> Task11_JoinStudentsWithEnrollments()
     {
-        throw NotImplemented(nameof(Task11_JoinStudentsWithEnrollments));
+        var result = UniversityData.Enrollments
+            .Join(UniversityData.Students,
+                e => e.StudentId,
+                s => s.Id,
+                (e, s) => new { s.FirstName, s.LastName, e.EnrollmentDate })
+            .Select(r => $"{r.FirstName}, {r.LastName}, {r.EnrollmentDate}");
+        return result;
+        // throw NotImplemented(nameof(Task11_JoinStudentsWithEnrollments));
     }
 
     /// <summary>
@@ -182,7 +246,19 @@ public sealed class LinqExercises
     /// </summary>
     public IEnumerable<string> Task12_StudentCoursePairs()
     {
-        throw NotImplemented(nameof(Task12_StudentCoursePairs));
+        var result = UniversityData.Enrollments
+            .Join(UniversityData.Students,
+                e => e.StudentId,
+                s => s.Id,
+                (e, s) => new {e, s})
+            .Join(UniversityData.Courses,
+                r =>r.e.CourseId,
+                c => c.Id,
+                (r, c) => new { r.s.FirstName, r.s.LastName, c.Title })
+            .Select(r => $"{r.FirstName}, {r.LastName}, {r.Title}");
+        return result;
+        
+        // throw NotImplemented(nameof(Task12_StudentCoursePairs));
     }
 
     /// <summary>
@@ -197,7 +273,15 @@ public sealed class LinqExercises
     /// </summary>
     public IEnumerable<string> Task13_GroupEnrollmentsByCourse()
     {
-        throw NotImplemented(nameof(Task13_GroupEnrollmentsByCourse));
+        var result = UniversityData.Enrollments
+            .Join(UniversityData.Courses,
+                e => e.CourseId,
+                c => c.Id,
+                (e, c) =>  new { e, c })
+            .GroupBy(r => r.c.Title)
+            .Select(r => $"{r.Key}, {r.Count().ToString()}");
+        return result;
+        // throw NotImplemented(nameof(Task13_GroupEnrollmentsByCourse));
     }
 
     /// <summary>
@@ -214,7 +298,16 @@ public sealed class LinqExercises
     /// </summary>
     public IEnumerable<string> Task14_AverageGradePerCourse()
     {
-        throw NotImplemented(nameof(Task14_AverageGradePerCourse));
+        var result = UniversityData.Enrollments
+            .Where(e => e.FinalGrade != null)    
+            .Join(UniversityData.Courses,
+                e => e.CourseId,
+                c => c.Id,
+                (e, c) =>  new { e, c })
+            .GroupBy(r => r.c.Title)
+            .Select(r => $"{r.Key}, {r.Average(x => x.e.FinalGrade)}");
+        return result;
+        // throw NotImplemented(nameof(Task14_AverageGradePerCourse));
     }
 
     /// <summary>
@@ -230,7 +323,15 @@ public sealed class LinqExercises
     /// </summary>
     public IEnumerable<string> Task15_LecturersAndCourseCounts()
     {
-        throw NotImplemented(nameof(Task15_LecturersAndCourseCounts));
+        var result = UniversityData.Lecturers
+            .LeftJoin(UniversityData.Courses,
+                l => l.Id,
+                c => c.LecturerId,
+                (l, c) => new { l, c })
+            .GroupBy(x => new { x.l.FirstName, x.l.LastName })
+            .Select(x => $"{x.Key.FirstName}, {x.Key.LastName}, {x.Count(y => y.c != null)} ");
+        return result;
+        // throw NotImplemented(nameof(Task15_LecturersAndCourseCounts));
     }
 
     /// <summary>
@@ -247,7 +348,16 @@ public sealed class LinqExercises
     /// </summary>
     public IEnumerable<string> Task16_HighestGradePerStudent()
     {
-        throw NotImplemented(nameof(Task16_HighestGradePerStudent));
+        var result = UniversityData.Students
+            .Join(UniversityData.Enrollments,
+                s => s.Id,
+                e => e.StudentId,
+                (s, e) => new { s, e })
+            .Where(x => x.e.FinalGrade != null)
+            .GroupBy(x => new { x.s.FirstName, x.s.LastName })
+            .Select(x => $"{x.Key.FirstName}, {x.Key.LastName}, {x.Max(y => y.e.FinalGrade)}");
+        return result;
+        // throw NotImplemented(nameof(Task16_HighestGradePerStudent));
     }
 
     /// <summary>
@@ -265,7 +375,17 @@ public sealed class LinqExercises
     /// </summary>
     public IEnumerable<string> Challenge01_StudentsWithMoreThanOneActiveCourse()
     {
-        throw NotImplemented(nameof(Challenge01_StudentsWithMoreThanOneActiveCourse));
+        var result = UniversityData.Students
+            .Join(UniversityData.Enrollments,
+                s => s.Id,
+                e => e.StudentId,
+                (s, e) => new { s, e })
+            .Where(x => x.e.IsActive)
+            .GroupBy(x => new { x.s.FirstName, x.s.LastName })
+            .Where(x => x.Count() > 1)
+            .Select(x => $"{x.Key.FirstName}, {x.Key.LastName}, {x.Count()}");
+        return result;
+        // throw NotImplemented(nameof(Challenge01_StudentsWithMoreThanOneActiveCourse));
     }
 
     /// <summary>
@@ -282,7 +402,17 @@ public sealed class LinqExercises
     /// </summary>
     public IEnumerable<string> Challenge02_AprilCoursesWithoutFinalGrades()
     {
-        throw NotImplemented(nameof(Challenge02_AprilCoursesWithoutFinalGrades));
+        var result = UniversityData.Courses
+            .Join(UniversityData.Enrollments,
+                c => c.Id,
+                e => e.CourseId,
+                (c, e) => new { c, e })
+            .Where(x => x.c.StartDate.Month == 4 && x.c.StartDate.Year == 2026)
+            .GroupBy(x => x.c.Title)
+            .Where(x => x.Count(y => y.e.FinalGrade != null) == 0)
+            .Select(x => x.Key);
+        return result;
+        // throw NotImplemented(nameof(Challenge02_AprilCoursesWithoutFinalGrades));
     }
 
     /// <summary>
@@ -300,7 +430,20 @@ public sealed class LinqExercises
     /// </summary>
     public IEnumerable<string> Challenge03_LecturersAndAverageGradeAcrossTheirCourses()
     {
-        throw NotImplemented(nameof(Challenge03_LecturersAndAverageGradeAcrossTheirCourses));
+        var result = UniversityData.Lecturers
+            .LeftJoin(UniversityData.Courses,
+                l => l.Id,
+                c => c.LecturerId,
+                (l, c) => new { l, c })
+            .LeftJoin(UniversityData.Enrollments,
+                x => x.c.Id,
+                e => e.CourseId,
+                (x, e) => new { x.l, x.c, e })
+            .Where(x => x.e != null && x.e.FinalGrade != null)
+            .GroupBy(x => new { x.l.FirstName, x.l.LastName })
+            .Select(x => $"{x.Key.FirstName}, {x.Key.LastName}, {x.Average(y => y.e.FinalGrade)}");
+        return result;
+        // throw NotImplemented(nameof(Challenge03_LecturersAndAverageGradeAcrossTheirCourses));
     }
 
     /// <summary>
@@ -318,7 +461,17 @@ public sealed class LinqExercises
     /// </summary>
     public IEnumerable<string> Challenge04_CitiesAndActiveEnrollmentCounts()
     {
-        throw NotImplemented(nameof(Challenge04_CitiesAndActiveEnrollmentCounts));
+        var result = UniversityData.Students
+            .Join(UniversityData.Enrollments,
+                s => s.Id,
+                e => e.StudentId,
+                (s, e) => new { s, e })
+            .Where(x => x.e.IsActive)
+            .GroupBy(x => x.s.City)
+            .OrderByDescending(x => x.Count())
+            .Select(x => $"{x.Key}, {x.Count()}");
+        return result;
+        // throw NotImplemented(nameof(Challenge04_CitiesAndActiveEnrollmentCounts));
     }
 
     private static NotImplementedException NotImplemented(string methodName)
